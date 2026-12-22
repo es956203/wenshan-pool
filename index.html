@@ -73,10 +73,8 @@ const HOL=['2026-12-25','2027-01-01','2027-02-04','2027-02-05','2027-02-08','202
 // 寒暑假：平日但沒有公益時段，格式 ['開始','結束']
 const NO_WELFARE=[];
 // ===========================
-// 排程存檔不會觸發 GitHub Pages 更新，所以直接讀 repo 裡最新的 CSV
-const SRC=location.hostname.endsWith('.github.io')
- ?`https://raw.githubusercontent.com/${location.hostname.split('.')[0]}/${location.pathname.split('/')[1]}/HEAD/data/wenshan.csv`
- :'data/wenshan.csv';
+// 人數由 Google 試算表每 15 分鐘自動記錄，這個公開網址只能讀
+ const SRC='https://script.google.com/macros/s/AKfycbwE38PsSinvxyboN3_kHINIuk6xHvOAV5SGU5_R_EBClacY7yqYnPkb-nq_z-PpyIs6yg/exec';
 const $=id=>document.getElementById(id);
 const CAP=200,W='日一二三四五六',H=[...Array(16)].map((_,i)=>i+6);
 const p2=n=>String(n).padStart(2,'0'),hm=m=>p2(Math.floor(m/60))+':'+p2(m%60);
