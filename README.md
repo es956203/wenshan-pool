@@ -6,7 +6,9 @@
 
 ## 怎麼運作
 
-Google Apps Script 每 15 分鐘從官網讀取人數，存進 Google 試算表「文山泳池人數紀錄」，再用一個唯讀的公開網址提供給網頁畫圖。
+1. Google Apps Script 每 15 分鐘從官網讀取人數
+2. 存進 Google 試算表（私人）
+3. 網頁透過一個唯讀的公開網址讀取紀錄，畫成圖
 
 ## 記錄時間（台灣時間）
 
@@ -20,7 +22,7 @@ Google Apps Script 每 15 分鐘從官網讀取人數，存進 Google 試算表�
 | 檔案 | 用途 |
 |---|---|
 | `index.html` | 網頁，國定假日清單 `HOL` 和寒暑假 `NO_WELFARE` 也在這裡 |
-| `.github/workflows/scrape.yml`、`scrape.py`、`data/wenshan.csv` | 舊的 GitHub 記錄方式，已停用，留作備用 |
+| `google-apps-script.js` | Google 記錄程式的備份。實際執行的那份在 Google，改這裡不會生效 |
 
 ## 資料來源
 
