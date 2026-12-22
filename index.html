@@ -67,25 +67,36 @@ tr.day th{color:var(--ink);background:var(--cool);font-size:14px}
 <details><summary id="rawsum">逐筆原始紀錄</summary><table><thead><tr><th>時間（台北）</th><th>人數</th></tr></thead><tbody id="rows"></tbody></table></details>
 </main>
 <script>
-// ===== 可以自己改的設定 =====
-// 國定假日，當假日算
-const HOL=['2026-12-25','2027-01-01','2027-02-04','2027-02-05','2027-02-08','2027-02-09','2027-02-10','2027-03-01','2027-04-05','2027-04-06','2027-04-30','2027-06-09','2027-09-15','2027-09-28','2027-10-11','2027-10-25','2027-12-24','2027-12-31'];
-// 寒暑假：平日但沒有公益時段，格式 ['開始','結束']
-const NO_WELFARE=[];
-// ===========================
+// 國定假日（只列平日）平常用 Google 日曆的資料；讀不到，或那年還沒公布完整時，用這份
+const HOL={
+ 2026:'1225',
+ 2027:'0101 0204 0205 0208 0209 0210 0301 0405 0406 0430 0609 0915 0928 1011 1025 1224 1231',
+ 2028:'0124 0125 0126 0127 0128 0228 0403 0404 0501 0529 0928 1003 1010 1025 1225',
+ 2029:'0101 0212 0213 0214 0215 0216 0228 0403 0404 0501 0615 0921 0928 1010 1025 1225',
+ 2030:'0101 0201 0204 0205 0206 0207 0228 0404 0405 0501 0605 0912 0927 1010 1025 1225',
+ 2031:'0101 0121 0122 0123 0124 0127 0228 0403 0404 0501 0624 0929 1001 1010 1024 1225',
+ 2032:'0101 0209 0210 0211 0212 0213 0227 0430 0611 0920 0928 1011 1025 1224 1231',
+ 2033:'0131 0201 0202 0203 0204 0228 0404 0502 0601 0908 0928 1010 1025 1226',
+ 2034:'0102 0217 0220 0221 0222 0223 0228 0404 0405 0501 0620 0927 0928 1010 1025 1225',
+ 2035:'0101 0206 0207 0208 0209 0212 0228 0404 0405 0501 0611 0917 0928 1010 1025 1225'};
 // 人數由 Google 試算表每 15 分鐘自動記錄，這個公開網址只能讀
 const SRC='https://script.google.com/macros/s/AKfycbwE38PsSinvxyboN3_kHINIuk6xHvOAV5SGU5_R_EBClacY7yqYnPkb-nq_z-PpyIs6yg/exec';
 const $=id=>document.getElementById(id);
 const CAP=200,W='日一二三四五六',H=[...Array(16)].map((_,i)=>i+6);
 const p2=n=>String(n).padStart(2,'0'),hm=m=>p2(Math.floor(m/60))+':'+p2(m%60);
 const wd=d=>new Date(d+'T00:00:00Z').getUTCDay();
-const isWE=d=>wd(d)==0||wd(d)==6||HOL.includes(d);
-const noWelfare=d=>isWE(d)||NO_WELFARE.some(([a,b])=>d>=a&&d<=b);
+let gHol=[];
+const holidays=y=>{
+ const own=(HOL[y]||'').split(' ').filter(Boolean).map(x=>y+'-'+x.slice(0,2)+'-'+x.slice(2));
+ const g=gHol.filter(d=>d.startsWith(y)&&wd(d)%6);
+ return g.length&&g.length>=own.length-1?g:own;
+};
+const isWE=d=>wd(d)%6==0||holidays(d.slice(0,4)).includes(d);
 const md=d=>d.slice(5).replace('-','/');
 const mean=v=>v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null;
 const daysOf=rows=>[...new Set(rows.map(r=>r.d))].sort();
 const heat=v=>`background:color-mix(in srgb,var(--hot) ${Math.min(80,Math.round(v/CAP*140))}%,transparent)`;
-let DATA=[],cur=[],mode='all';
+let DATA=[],OPEN=[],cur=[],mode='all'; // OPEN：去掉整天 0 人的休館日
 
 // 上次的紀錄存在這台裝置，下次打開先顯示，再到背景更新
 const KEY='wenshan-pool';
@@ -93,8 +104,11 @@ let hint='讀取中…',line=''; // hint：還沒有紀錄可畫時顯示的字
 function show(text,tail){
  const [head,...ls]=text.trim().split(/\r?\n/);
  const rows=ls.map(l=>l.match(/^(\d{4}-\d\d-\d\d) (\d\d):(\d\d)[^,]*,(\d+)/)).filter(Boolean);
- if(!head.startsWith('time')||(ls.length&&!rows.length))throw new Error('格式不對');
+ if(!head.startsWith('time')||(ls.some(l=>/^\d/.test(l))&&!rows.length))throw new Error('格式不對');
  DATA=rows.map(x=>({d:x[1],m:+x[2]*60+ +x[3],n:+x[4]}));
+ gHol=((ls.find(l=>l.startsWith('holidays,'))||'').match(/\d{4}-\d\d-\d\d/g))||[];
+ const open=new Set(DATA.filter(x=>x.n>0).map(x=>x.d));
+ OPEN=DATA.filter(x=>open.has(x.d));
  const z=DATA[DATA.length-1];
  hint='還沒有資料';
  line=z?`已記 ${daysOf(DATA).length} 天、${DATA.length} 筆，最新 ${md(z.d)} ${hm(z.m)} 有 ${z.n} 人。`:'還沒有資料。';
@@ -123,7 +137,7 @@ function bestCard(rows,label,we){
   const v=rows.filter(r=>r.m>=h*60&&r.m<h*60+120);
   // 兩個小時都要有紀錄才算
   if(!v.some(r=>r.m<h*60+60)||!v.some(r=>r.m>=h*60+60))continue;
-  win.push({h,a:mean(v.map(r=>r.n)),pb:!we&&((h>=7&&h<=9)||(h>=13&&h<=15))&&v.some(r=>!noWelfare(r.d))});
+  win.push({h,a:mean(v.map(r=>r.n)),pb:!we&&((h>=7&&h<=9)||(h>=13&&h<=15))});
  }
  win.sort((a,b)=>a.a-b.a);
  let busy=null;
@@ -132,8 +146,9 @@ function bestCard(rows,label,we){
 }
 
 function render(){
- cur=DATA.filter(r=>mode=='all'||(mode=='we')==isWE(r.d));
- $('best').innerHTML=bestCard(DATA.filter(r=>!isWE(r.d)),'平日',false)+bestCard(DATA.filter(r=>isWE(r.d)),'假日',true);
+ const pick=r=>mode=='all'||(mode=='we')==isWE(r.d),raw=DATA.filter(pick),rawDays=daysOf(raw);
+ cur=OPEN.filter(pick);
+ $('best').innerHTML=bestCard(OPEN.filter(r=>!isWE(r.d)),'平日',false)+bestCard(OPEN.filter(r=>isWE(r.d)),'假日',true);
  const all=daysOf(cur),days=all.slice(-7);
  $('hm').style.gridTemplateColumns=days.length?`2.6em repeat(${days.length+1},minmax(2.2em,1fr))`:'1fr';
  let g='<div></div>'+days.map(d=>`<div class="d${isWE(d)?' we':''}"><span>${md(d)}</span><span>${W[wd(d)]}</span></div>`).join('')+'<div class="d"><span>平均</span><span>&nbsp;</span></div>';
@@ -143,8 +158,8 @@ function render(){
   g+=a==null?'<div class="e"></div>':`<div class="c a" style="${heat(a)}">${a}</div>`;
  });
  $('hm').innerHTML=days.length?g:`<div class="h" style="white-space:nowrap">${DATA.length?'還沒有資料':hint}</div>`;
- $('rawsum').textContent=`逐筆原始紀錄（${all.length} 天、${cur.length} 筆）`;
- $('rows').innerHTML=all.reverse().map(d=>`<tr class="day"><th colspan="2">${md(d)}（${W[wd(d)]}）</th></tr>`+cur.filter(r=>r.d==d).map(r=>`<tr><td>${hm(r.m)}</td><td>${r.n}</td></tr>`).join('')).join('');
+ $('rawsum').textContent=`逐筆原始紀錄（${rawDays.length} 天、${raw.length} 筆）`;
+ $('rows').innerHTML=rawDays.reverse().map(d=>`<tr class="day"><th colspan="2">${md(d)}（${W[wd(d)]}）${OPEN.some(r=>r.d==d)?'':'休館，不算進平均'}</th></tr>`+raw.filter(r=>r.d==d).map(r=>`<tr><td>${hm(r.m)}</td><td>${r.n}</td></tr>`).join('')).join('');
  draw();
 }
 
