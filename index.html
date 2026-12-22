@@ -74,7 +74,7 @@ const HOL=['2026-12-25','2027-01-01','2027-02-04','2027-02-05','2027-02-08','202
 const NO_WELFARE=[];
 // ===========================
 // 人數由 Google 試算表每 15 分鐘自動記錄，這個公開網址只能讀
- const SRC='https://script.google.com/macros/s/AKfycbwE38PsSinvxyboN3_kHINIuk6xHvOAV5SGU5_R_EBClacY7yqYnPkb-nq_z-PpyIs6yg/exec';
+const SRC='https://script.google.com/macros/s/AKfycbwE38PsSinvxyboN3_kHINIuk6xHvOAV5SGU5_R_EBClacY7yqYnPkb-nq_z-PpyIs6yg/exec';
 const $=id=>document.getElementById(id);
 const CAP=200,W='日一二三四五六',H=[...Array(16)].map((_,i)=>i+6);
 const p2=n=>String(n).padStart(2,'0'),hm=m=>p2(Math.floor(m/60))+':'+p2(m%60);
@@ -87,22 +87,36 @@ const daysOf=rows=>[...new Set(rows.map(r=>r.d))].sort();
 const heat=v=>`background:color-mix(in srgb,var(--hot) ${Math.min(80,Math.round(v/CAP*140))}%,transparent)`;
 let DATA=[],cur=[],mode='all';
 
+// 上次的紀錄存在這台裝置，下次打開先顯示，再到背景更新
+const KEY='wenshan-pool';
+let hint='讀取中…',line=''; // hint：還沒有紀錄可畫時顯示的字
+function show(text,tail){
+ const [head,...ls]=text.trim().split(/\r?\n/);
+ const rows=ls.map(l=>l.match(/^(\d{4}-\d\d-\d\d) (\d\d):(\d\d)[^,]*,(\d+)/)).filter(Boolean);
+ if(!head.startsWith('time')||(ls.length&&!rows.length))throw new Error('格式不對');
+ DATA=rows.map(x=>({d:x[1],m:+x[2]*60+ +x[3],n:+x[4]}));
+ const z=DATA[DATA.length-1];
+ hint='還沒有資料';
+ line=z?`已記 ${daysOf(DATA).length} 天、${DATA.length} 筆，最新 ${md(z.d)} ${hm(z.m)} 有 ${z.n} 人。`:'還沒有資料。';
+ $('sum').textContent=line+tail;
+ render();
+}
 async function load(){
  try{
   const r=await fetch(SRC+'?t='+Date.now(),{cache:'no-store'});
   if(!r.ok)throw new Error(r.status);
-  DATA=(await r.text()).trim().split(/\r?\n/).slice(1).map(l=>{
-   const [t,n]=l.split(','),[d,c]=t.split(' ');
-   return {d,m:+c.slice(0,2)*60+ +c.slice(3,5),n:+n};
-  });
-  const z=DATA[DATA.length-1];
-  $('sum').textContent=z?`已記 ${daysOf(DATA).length} 天、${DATA.length} 筆，最新 ${md(z.d)} ${hm(z.m)} 有 ${z.n} 人。`:'還沒有資料。';
- }catch(e){$('sum').textContent='資料讀取失敗，請稍後重新整理。'}
- render();
+  const text=await r.text();
+  show(text,'');
+  try{localStorage.setItem(KEY,text)}catch(e){}
+ }catch(e){
+  if(!line)hint='讀取失敗，請稍後重新整理';
+  $('sum').textContent=line?line+'（暫時無法更新）':hint+'。';
+  render();
+ }
 }
 
 function bestCard(rows,label,we){
- if(!rows.length)return `<div class="card"><div class="hd"><strong>${label}</strong></div><small>還沒有資料</small></div>`;
+ if(!rows.length)return `<div class="card"><div class="hd"><strong>${label}</strong></div><small>${DATA.length?'還沒有資料':hint}</small></div>`;
  const win=[];
  for(let h=6;h<=20;h++){
   if(h==9||h==10)continue; // 避開清場
@@ -128,7 +142,7 @@ function render(){
   g+=`<div class="h">${h} 點</div>`+days.map(d=>{const v=mean(rows.filter(r=>r.d==d).map(r=>r.n));return v==null?'<div class="e"></div>':`<div class="c" style="${heat(v)}">${v}</div>`}).join('');
   g+=a==null?'<div class="e"></div>':`<div class="c a" style="${heat(a)}">${a}</div>`;
  });
- $('hm').innerHTML=days.length?g:'<div class="h">還沒有資料。</div>';
+ $('hm').innerHTML=days.length?g:`<div class="h" style="white-space:nowrap">${DATA.length?'還沒有資料':hint}</div>`;
  $('rawsum').textContent=`逐筆原始紀錄（${all.length} 天、${cur.length} 筆）`;
  $('rows').innerHTML=all.reverse().map(d=>`<tr class="day"><th colspan="2">${md(d)}（${W[wd(d)]}）</th></tr>`+cur.filter(r=>r.d==d).map(r=>`<tr><td>${hm(r.m)}</td><td>${r.n}</td></tr>`).join('')).join('');
  draw();
@@ -157,7 +171,7 @@ function draw(){
   s+=`<polygon points="${line('hi').concat(line('lo').reverse()).join(' ')}" fill="#ff7a1a" fill-opacity="0.15"/><polyline fill="none" stroke="#ff7a1a" stroke-width="2.5" stroke-linejoin="round" points="${line('a').join(' ')}"/>`;
   s+=p.map(q=>`<circle cx="${X(q.m)}" cy="${Y(q.a)}" r="2" fill="#ff7a1a"/>`).join('');
  });
- if(!cur.length)s+=`<text x="${Wd/2}" y="${Ht/2}" text-anchor="middle" style="font-size:14px">${DATA.length?'這個篩選還沒有資料':'還沒有資料'}</text>`;
+ if(!cur.length)s+=`<text x="${Wd/2}" y="${Ht/2}" text-anchor="middle" style="font-size:14px">${DATA.length?'這個篩選還沒有資料':hint}</text>`;
  svg.setAttribute('viewBox',`0 0 ${Wd} ${Ht}`);
  svg.innerHTML=s+'<circle id="dot" r="5" fill="#ff7a1a" style="stroke:var(--bg);stroke-width:2" visibility="hidden"/>';
  $('tip').hidden=true;
@@ -179,6 +193,8 @@ document.querySelectorAll('button[data-m]').forEach(b=>b.addEventListener('click
  render();
 }));
 new ResizeObserver(draw).observe($('chart'));
+render();
+try{const old=localStorage.getItem(KEY);if(old)show(old,'更新中…')}catch(e){}
 load();
 setInterval(load,300000);
 </script>
