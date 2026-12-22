@@ -1,332 +1,187 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>文山泳池人數</title>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>泳池人數紀錄</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Noto+Sans+TC:wght@400;600&display=swap" rel="stylesheet">
 <style>
-  :root {
-    color-scheme: light;
-    --surface: #ffffff;
-    --surface-2: #f4f4f4;
-    --text-primary: #191919;
-    --text-secondary: #666666;
-    --grid: #e6e6e6;
-    --axis: #bdbdbd;
-    --series-1: #257de0;
-    --series-2: #f47230;
-    --band-clear: rgba(120, 120, 120, 0.18);
-    --band-welfare: rgba(242, 166, 0, 0.16);
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      color-scheme: dark;
-      --surface: #191919;
-      --surface-2: #262626;
-      --text-primary: #efefef;
-      --text-secondary: #9c9c9c;
-      --grid: #2e2e2e;
-      --axis: #4a4a4a;
-      --series-1: #338ced;
-      --series-2: #e76624;
-      --band-clear: rgba(160, 160, 160, 0.16);
-      --band-welfare: rgba(210, 142, 5, 0.18);
-    }
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; padding: 16px; max-width: 900px; margin-inline: auto;
-    font-family: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-    background: var(--surface); color: var(--text-primary);
-  }
-  h1 { font-size: 20px; margin: 0 0 4px; }
-  .sub { color: var(--text-secondary); font-size: 13px; margin: 0 0 12px; }
-  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
-  .tabs button, .controls button, select {
-    font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 8px;
-    border: 1px solid var(--axis); background: var(--surface); color: var(--text-primary); cursor: pointer;
-  }
-  .tabs { display: inline-flex; gap: 4px; }
-  .tabs button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface); border-color: var(--text-primary); }
-  .controls button:disabled { opacity: .4; cursor: default; }
-  .summary { font-size: 14px; margin: 4px 0 8px; min-height: 20px; }
-  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--text-secondary); margin: 0 0 4px; }
-  .legend span { display: inline-flex; align-items: center; gap: 6px; }
-  .sw { width: 14px; height: 10px; border-radius: 2px; display: inline-block; }
-  .sw.line { height: 3px; }
-  .chart { position: relative; width: 100%; }
-  svg { display: block; width: 100%; height: auto; overflow: visible; }
-  svg text { fill: var(--text-secondary); font-size: 11px; }
-  svg .label { fill: var(--text-primary); font-size: 12px; font-weight: 600; }
-  .tip {
-    position: absolute; pointer-events: none; background: var(--surface-2); color: var(--text-primary);
-    border: 1px solid var(--axis); border-radius: 8px; padding: 6px 8px; font-size: 13px; white-space: nowrap;
-    box-shadow: 0 2px 8px rgba(0,0,0,.15); display: none; transform: translate(-50%, calc(-100% - 12px));
-  }
-  details { margin-top: 10px; font-size: 13px; color: var(--text-secondary); }
-  table { border-collapse: collapse; margin-top: 6px; font-variant-numeric: tabular-nums; }
-  td, th { padding: 2px 12px 2px 0; text-align: left; color: var(--text-primary); }
-  .msg { color: var(--text-secondary); font-size: 14px; padding: 24px 0; }
-</style>
-</head>
-<body>
-<h1>文山泳池人數</h1>
-<p class="sub" id="sub">讀取中…</p>
-
-<div class="controls">
-  <div class="tabs" role="group" aria-label="檢視">
-    <button id="tabDay" aria-pressed="true">單日</button>
-    <button id="tabCompare" aria-pressed="false">平日 vs 假日</button>
-  </div>
-  <span id="dayControls">
-    <button id="prev" aria-label="前一天">‹</button>
-    <select id="daySel" aria-label="選日期"></select>
-    <button id="next" aria-label="後一天">›</button>
-  </span>
-</div>
-
-<div class="summary" id="summary"></div>
-<div class="legend" id="legend"></div>
-<div class="chart" id="chart"><div class="tip" id="tip"></div></div>
-<details id="tableBox"><summary>看數字</summary><div id="table"></div></details>
-
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8eef5);--sky:light-dark(#4fb3e8,#1d5f86);--mut:light-dark(#5a6b80,#9fb0c3);--line:light-dark(#dde6ef,#22364d);--hot:#ff7a1a;--cool:light-dark(#e9f6fd,#12304a);--pb:light-dark(#fff1c7,#3a3420);--cl:light-dark(#e4e8ee,#2a3340)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--sky);color:#fff;padding:18px 16px 16px}
+header div,main{max-width:720px;margin:0 auto}
+h1{font:600 clamp(24px,6vw,34px)/1.1 Outfit,"Noto Sans TC",sans-serif;margin:0 0 4px}
+header p{margin:0;font-size:14px}
+main{padding:14px 16px 36px}
+h2{font-size:17px;margin:22px 0 8px}
+.chips{display:flex;gap:8px;margin-bottom:12px}
+.chips button{flex:1;min-height:44px;font:inherit;font-size:15px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:22px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--cool)}
+.card small{display:block;font-size:13px;color:var(--mut)}
+.card .busy{margin-top:4px;font-size:12px;color:var(--mut)}
+.card .hd{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:15px}
+.card .hd span{color:var(--mut);font-size:12px}
+.rk{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:1px}
+.rk li{display:grid;grid-template-columns:0.9em auto minmax(0,1fr);gap:6px;align-items:baseline;font-variant-numeric:tabular-nums}
+.rk .no{font:600 15px/1.35 Outfit,sans-serif;color:var(--hot)}
+.rk .w{font:600 15px/1.35 Outfit,"Noto Sans TC",sans-serif;white-space:nowrap}
+.rk .p{color:var(--mut);font-size:13px;text-align:end;white-space:nowrap}
+.tag{font-size:10px;color:var(--hot);vertical-align:super;margin-inline-start:1px}
+.scroll{overflow-x:auto}
+.hm{display:grid;gap:2px;font-size:13px;font-variant-numeric:tabular-nums}
+.hm div{display:flex;align-items:center;justify-content:center;min-height:24px;border-radius:3px;text-align:center;line-height:1.15}
+.hm .h{justify-content:flex-start;color:var(--mut);font-size:12px}
+.hm .d{color:var(--mut);font-size:12px;flex-direction:column;min-height:34px}
+.hm .c{font-weight:600}
+.hm .e{border:1px dashed var(--line)}
+.hm .a{outline:2px solid var(--ink);outline-offset:-2px}
+.hm .we{color:var(--hot)}
+.note{color:var(--mut);font-size:13px;margin:8px 0 0}
+.leg{font-size:13px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:6px}
+.k{display:inline-block;width:14px;height:10px;border-radius:2px;margin-inline-end:4px}
+.k.ws{background:var(--hot)}.k.pb{background:var(--pb)}.k.cl{background:var(--cl)}
+.plot{position:relative}
+#chart{width:100%;display:block}
+#chart text{fill:var(--mut);font-size:11px}
+#tip{position:absolute;background:var(--ink);color:var(--bg);font-size:13px;padding:4px 8px;border-radius:6px;pointer-events:none;white-space:nowrap}
+details{margin-top:22px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:start;font-variant-numeric:tabular-nums}
+th{font-weight:600;font-size:13px;color:var(--mut)}
+tr.day th{color:var(--ink);background:var(--cool);font-size:14px}
+</style></head><body>
+<header><div><h1>泳池什麼時候最空</h1><p>文山泳池，每 15 分鐘記一次。<span id="sum">讀取中…</span></p></div></header>
+<main>
+<div class="chips" role="group" aria-label="篩選日期"><button data-m="all" aria-pressed="true">全部</button><button data-m="wd" aria-pressed="false">平日</button><button data-m="we" aria-pressed="false">假日</button></div>
+<h2>平均一天的變化</h2>
+<div class="leg"><span><span class="k ws"></span>文山平均</span><span>淡色＝最少到最多</span><span><span class="k pb"></span>公益時段（平日）</span><span><span class="k cl"></span>清場</span></div>
+<div class="plot"><svg id="chart" height="240" role="img" aria-label="文山泳池各時段平均人數和範圍的折線圖"></svg><div id="tip" hidden></div></div>
+<h2>最空的 2 小時</h2>
+<div class="grid" id="best"></div>
+<p class="note">連續 2 小時平均，不含清場。</p>
+<h2>每天每個時段的人數</h2>
+<div class="scroll"><div class="hm" id="hm"></div></div>
+<p class="note">最近 7 天，每格是那一小時的平均。越深越擠，框起來是所有天數的平均，橘色是假日。</p>
+<details><summary id="rawsum">逐筆原始紀錄</summary><table><thead><tr><th>時間（台北）</th><th>人數</th></tr></thead><tbody id="rows"></tbody></table></details>
+</main>
 <script>
 // ===== 可以自己改的設定 =====
-// 國定假日（當作週末：沒有公益時段、算在「假日」那條線）。格式 YYYY-MM-DD，有新的假日就加上去。
-const HOLIDAYS = [
-  "2026-12-25", // 行憲紀念日
-  "2027-01-01", // 元旦
-];
-// 學校寒暑假（平日但沒有公益時段）。格式 ["開始", "結束"]，日期都包含在內。
-const NO_WELFARE_RANGES = [
-  // ["2027-01-20", "2027-02-11"], // 例：寒假，確定日期後把前面的 // 拿掉
-];
-const OPEN = 6 * 60, CLOSE = 22 * 60;          // 06:00–22:00
-const CLEARING = [[10 * 60, 10 * 60 + 30]];      // 每天 10:00–10:30 清場
-const WELFARE = [[8 * 60, 10 * 60], [14 * 60, 16 * 60]]; // 平日公益時段
+// 國定假日，當假日算
+const HOL=['2026-12-25','2027-01-01'];
+// 寒暑假：平日但沒有公益時段，格式 ['開始','結束']
+const NO_WELFARE=[];
 // ===========================
-
-const $ = (id) => document.getElementById(id);
-const NS = "http://www.w3.org/2000/svg";
-let rows = [], byDay = new Map(), days = [], view = "day", dayIdx = 0;
-
-const pad = (n) => String(n).padStart(2, "0");
-const hm = (m) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
-const isHoliday = (d) => {
-  const w = new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10))).getUTCDay();
-  return w === 0 || w === 6 || HOLIDAYS.includes(d);
-};
-const hasWelfare = (d) => !isHoliday(d) && !NO_WELFARE_RANGES.some(([a, b]) => d >= a && d <= b);
-const weekdayName = (d) => "日一二三四五六"[new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10))).getUTCDay()];
-const fmtDay = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}（${weekdayName(d)}）`;
-
 // 排程存檔不會觸發 GitHub Pages 更新，所以直接讀 repo 裡最新的 CSV
-const DATA_URL = location.hostname.endsWith(".github.io")
-  ? `https://raw.githubusercontent.com/${location.hostname.split(".")[0]}/${location.pathname.split("/")[1]}/HEAD/data/wenshan.csv`
-  : "data/wenshan.csv";
+const SRC=location.hostname.endsWith('.github.io')
+ ?`https://raw.githubusercontent.com/${location.hostname.split('.')[0]}/${location.pathname.split('/')[1]}/HEAD/data/wenshan.csv`
+ :'data/wenshan.csv';
+const $=id=>document.getElementById(id);
+const CAP=200,W='日一二三四五六',H=[...Array(16)].map((_,i)=>i+6);
+const p2=n=>String(n).padStart(2,'0'),hm=m=>p2(Math.floor(m/60))+':'+p2(m%60);
+const wd=d=>new Date(d+'T00:00:00Z').getUTCDay();
+const isWE=d=>wd(d)==0||wd(d)==6||HOL.includes(d);
+const noWelfare=d=>isWE(d)||NO_WELFARE.some(([a,b])=>d>=a&&d<=b);
+const md=d=>d.slice(5).replace('-','/');
+const mean=v=>v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null;
+const daysOf=rows=>[...new Set(rows.map(r=>r.d))].sort();
+const heat=v=>`background:color-mix(in srgb,var(--hot) ${Math.min(80,Math.round(v/CAP*140))}%,transparent)`;
+let DATA=[],cur=[],mode='all';
 
-async function load() {
-  try {
-    const res = await fetch(DATA_URL + "?t=" + Date.now(), { cache: "no-store" });
-    if (!res.ok) throw new Error(res.status);
-    const text = await res.text();
-    rows = text.trim().split(/\r?\n/).slice(1).map((line) => {
-      const [time, swim, cap] = line.split(",");
-      if (!time || swim === "" || swim == null) return null;
-      const [d, t] = time.trim().split(" ");
-      const [h, mi] = t.split(":").map(Number);
-      return { day: d, min: h * 60 + mi, n: Number(swim), cap: Number(cap) };
-    }).filter((r) => r && Number.isFinite(r.n));
-  } catch (e) {
-    $("sub").textContent = "讀不到 data/wenshan.csv。";
-    $("chart").innerHTML = '<p class="msg">資料檔讀取失敗，請確認 GitHub Pages 已開啟，而且排程至少跑過一次。</p>';
-    return;
-  }
-  byDay = new Map();
-  for (const r of rows) { if (!byDay.has(r.day)) byDay.set(r.day, []); byDay.get(r.day).push(r); }
-  for (const list of byDay.values()) list.sort((a, b) => a.min - b.min);
-  days = [...byDay.keys()].sort().reverse();
-  if (!days.length) {
-    $("sub").textContent = "還沒有資料。";
-    $("chart").innerHTML += '<p class="msg">12/23 06:00 開始記錄，之後這裡就會出現曲線。</p>';
-    return;
-  }
-  const last = rows.reduce((a, b) => (a.day + hm(a.min) > b.day + hm(b.min) ? a : b));
-  $("sub").textContent = `最新：${fmtDay(last.day)} ${hm(last.min)}，${last.n} 人（容留 ${last.cap} 人）・共 ${days.length} 天、${rows.length} 筆`;
-  $("daySel").innerHTML = days.map((d) => `<option value="${d}">${fmtDay(d)}${isHoliday(d) ? " 假日" : ""}</option>`).join("");
-  render();
-}
-
-function el(tag, attrs, parent) {
-  const e = document.createElementNS(NS, tag);
-  for (const k in attrs) e.setAttribute(k, attrs[k]);
-  if (parent) parent.appendChild(e);
-  return e;
-}
-
-// 畫一張以時間為橫軸的折線圖。series: [{name, color, points:[{min,n,label}]}]
-function drawChart(series, bands) {
-  const box = $("chart");
-  box.querySelectorAll("svg").forEach((s) => s.remove());
-  const W = Math.max(320, box.clientWidth), H = Math.round(Math.min(380, Math.max(240, W * 0.5)));
-  const m = { l: 36, r: series.length > 1 ? 44 : 14, t: 12, b: 26 };
-  const iw = W - m.l - m.r, ih = H - m.t - m.b;
-  const all = series.flatMap((s) => s.points.map((p) => p.n));
-  const rawMax = Math.max(10, ...all);
-  const step = rawMax > 100 ? 50 : rawMax > 40 ? 20 : 10;
-  const yMax = Math.ceil((rawMax * 1.08) / step) * step;
-  const x = (min) => m.l + ((min - OPEN) / (CLOSE - OPEN)) * iw;
-  const y = (n) => m.t + ih - (n / yMax) * ih;
-
-  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "泳池人數曲線" });
-  box.insertBefore(svg, $("tip"));
-
-  for (const b of bands) el("rect", { x: x(b.from), y: m.t, width: x(b.to) - x(b.from), height: ih, fill: b.fill }, svg);
-  for (let v = 0; v <= yMax; v += step) {
-    el("line", { x1: m.l, x2: m.l + iw, y1: y(v), y2: y(v), stroke: v === 0 ? "var(--axis)" : "var(--grid)", "stroke-width": 1 }, svg);
-    const t = el("text", { x: m.l - 6, y: y(v) + 4, "text-anchor": "end" }, svg); t.textContent = v;
-  }
-  for (let h = 6; h <= 22; h += 2) {
-    const t = el("text", { x: x(h * 60), y: H - 6, "text-anchor": "middle" }, svg); t.textContent = `${h}`;
-  }
-
-  for (const s of series) {
-    // 跨過清場、或間隔超過 40 分鐘（例如漏抓）就斷開，不畫假的連線
-    let d = "", prev = null;
-    for (const p of s.points) {
-      const crossesClearing = prev && CLEARING.some(([a, b]) => prev.min < b && p.min > a);
-      const join = prev && p.min - prev.min <= 40 && !crossesClearing;
-      d += (join ? "L" : "M") + x(p.min).toFixed(1) + "," + y(p.n).toFixed(1);
-      prev = p;
-    }
-    el("path", { d, fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
-    if (s.points.length <= 80) for (const p of s.points)
-      el("circle", { cx: x(p.min), cy: y(p.n), r: 3, fill: s.color, stroke: "var(--surface)", "stroke-width": 1.5 }, svg);
-  }
-  // 多條線時在線尾標名字，太近就上下錯開
-  if (series.length > 1) {
-    const labels = series.filter((s) => s.points.length).map((s) => {
-      const lp = s.points[s.points.length - 1];
-      return { name: s.name, x: x(lp.min) + 6, y: y(lp.n) + 4 };
-    }).sort((a, b) => a.y - b.y);
-    for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 14) labels[i].y = labels[i - 1].y + 14;
-    for (const l of labels) { const t = el("text", { x: l.x, y: l.y, class: "label" }, svg); t.textContent = l.name; }
-  }
-
-  // 游標／手指移過去顯示數字
-  const cross = el("line", { y1: m.t, y2: m.t + ih, stroke: "var(--axis)", "stroke-width": 1, visibility: "hidden" }, svg);
-  const dots = series.map((s) => el("circle", { r: 5, fill: s.color, stroke: "var(--surface)", "stroke-width": 2, visibility: "hidden" }, svg));
-  const hit = el("rect", { x: m.l, y: m.t, width: iw, height: ih, fill: "transparent" }, svg);
-  const tip = $("tip");
-  const move = (ev) => {
-    const r = svg.getBoundingClientRect();
-    const cx = ((ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left) * (W / r.width);
-    const min = OPEN + ((cx - m.l) / iw) * (CLOSE - OPEN);
-    let best = null;
-    series.forEach((s, i) => {
-      let p = null;
-      for (const q of s.points) if (!p || Math.abs(q.min - min) < Math.abs(p.min - min)) p = q;
-      if (p && Math.abs(p.min - min) <= 20) {
-        if (!best || Math.abs(p.min - min) < Math.abs(best.p.min - min)) best = { p, i };
-      }
-    });
-    if (!best) { hide(); return; }
-    const t = best.p.min;
-    const lines = [];
-    series.forEach((s, i) => {
-      const p = s.points.find((q) => q.min === t);
-      if (p) {
-        dots[i].setAttribute("cx", x(p.min)); dots[i].setAttribute("cy", y(p.n)); dots[i].setAttribute("visibility", "visible");
-        lines.push(p.label);
-      } else dots[i].setAttribute("visibility", "hidden");
-    });
-    cross.setAttribute("x1", x(t)); cross.setAttribute("x2", x(t)); cross.setAttribute("visibility", "visible");
-    tip.innerHTML = lines.join("<br>");
-    tip.style.display = "block";
-    const topY = Math.min(...series.map((s) => { const p = s.points.find((q) => q.min === t); return p ? y(p.n) : Infinity; }));
-    tip.style.left = Math.min(Math.max((x(t) / W) * r.width, 70), r.width - 70) + "px";
-    tip.style.top = (topY / H) * r.height + "px";
-  };
-  const hide = () => { tip.style.display = "none"; cross.setAttribute("visibility", "hidden"); dots.forEach((d) => d.setAttribute("visibility", "hidden")); };
-  hit.addEventListener("mousemove", move);
-  hit.addEventListener("touchstart", move, { passive: true });
-  hit.addEventListener("touchmove", move, { passive: true });
-  hit.addEventListener("mouseleave", hide);
-}
-
-function bandsFor(welfare) {
-  const b = CLEARING.map(([from, to]) => ({ from, to, fill: "var(--band-clear)" }));
-  if (welfare) for (const [from, to] of WELFARE) b.push({ from, to, fill: "var(--band-welfare)" });
-  return b;
-}
-function legendHTML(items) {
-  return items.map(([cls, color, text]) => `<span><i class="sw ${cls}" style="background:${color}"></i>${text}</span>`).join("");
-}
-
-function renderDay() {
-  const d = days[dayIdx];
-  $("daySel").value = d;
-  $("prev").disabled = dayIdx >= days.length - 1;
-  $("next").disabled = dayIdx <= 0;
-  const list = byDay.get(d);
-  const welfare = hasWelfare(d);
-  const pts = list.map((r) => ({ min: r.min, n: r.n, label: `${fmtDay(d)} ${hm(r.min)}：<b>${r.n}</b> 人` }));
-  const lo = list.reduce((a, b) => (b.n < a.n ? b : a)), hi = list.reduce((a, b) => (b.n > a.n ? b : a));
-  $("summary").innerHTML = `${fmtDay(d)}${isHoliday(d) ? "・假日" : "・平日"}　最少 ${hm(lo.min)} ${lo.n} 人，最多 ${hm(hi.min)} ${hi.n} 人`;
-  const lg = [["line", "var(--series-1)", "人數"], ["", "var(--band-clear)", "清場 10:00–10:30"]];
-  if (welfare) lg.push(["", "var(--band-welfare)", "公益時段"]);
-  $("legend").innerHTML = legendHTML(lg);
-  drawChart([{ name: "人數", color: "var(--series-1)", points: pts }], bandsFor(welfare));
-  $("table").innerHTML = "<table><tr><th>時間</th><th>人數</th></tr>" +
-    list.map((r) => `<tr><td>${hm(r.min)}</td><td>${r.n}</td></tr>`).join("") + "</table>";
-}
-
-function renderCompare() {
-  const groups = { 平日: new Map(), 假日: new Map() };
-  const dayCount = { 平日: new Set(), 假日: new Set() };
-  for (const r of rows) {
-    const g = isHoliday(r.day) ? "假日" : "平日";
-    const slot = Math.round(r.min / 15) * 15; // 對齊到每 15 分鐘
-    if (!groups[g].has(slot)) groups[g].set(slot, []);
-    groups[g].get(slot).push(r.n);
-    dayCount[g].add(r.day);
-  }
-  const mk = (g, color) => ({
-    name: g, color,
-    points: [...groups[g].entries()].sort((a, b) => a[0] - b[0]).map(([min, arr]) => {
-      const avg = Math.round(arr.reduce((a, b) => a + b, 0) / arr.length);
-      return { min, n: avg, label: `${g} ${hm(min)}：平均 <b>${avg}</b> 人（${arr.length} 天）` };
-    }),
+async function load(){
+ try{
+  const r=await fetch(SRC+'?t='+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw new Error(r.status);
+  DATA=(await r.text()).trim().split(/\r?\n/).slice(1).map(l=>{
+   const [t,n]=l.split(','),[d,c]=t.split(' ');
+   return {d,m:+c.slice(0,2)*60+ +c.slice(3,5),n:+n};
   });
-  const series = [mk("平日", "var(--series-1)"), mk("假日", "var(--series-2)")].filter((s) => s.points.length);
-  $("summary").textContent = `平均人數：平日 ${dayCount.平日.size} 天、假日 ${dayCount.假日.size} 天。天數越多越準。`;
-  $("legend").innerHTML = legendHTML([
-    ["line", "var(--series-1)", "平日"], ["line", "var(--series-2)", "假日"],
-    ["", "var(--band-clear)", "清場"], ["", "var(--band-welfare)", "公益時段（只有平日）"],
-  ]);
-  drawChart(series, bandsFor(true));
-  const slots = [...new Set(series.flatMap((s) => s.points.map((p) => p.min)))].sort((a, b) => a - b);
-  const val = (g, m) => { const s = series.find((q) => q.name === g); const p = s && s.points.find((q) => q.min === m); return p ? p.n : ""; };
-  $("table").innerHTML = "<table><tr><th>時間</th><th>平日</th><th>假日</th></tr>" +
-    slots.map((m) => `<tr><td>${hm(m)}</td><td>${val("平日", m)}</td><td>${val("假日", m)}</td></tr>`).join("") + "</table>";
+  const z=DATA[DATA.length-1];
+  $('sum').textContent=z?`已記 ${daysOf(DATA).length} 天、${DATA.length} 筆，最新 ${md(z.d)} ${hm(z.m)} 有 ${z.n} 人。`:'還沒有資料。';
+ }catch(e){$('sum').textContent='資料讀取失敗，請稍後重新整理。'}
+ render();
 }
 
-function render() {
-  if (!days.length) return;
-  $("tabDay").setAttribute("aria-pressed", view === "day");
-  $("tabCompare").setAttribute("aria-pressed", view === "compare");
-  $("dayControls").style.display = view === "day" ? "" : "none";
-  $("tip").style.display = "none";
-  view === "day" ? renderDay() : renderCompare();
+function bestCard(rows,label,we){
+ if(!rows.length)return `<div class="card"><div class="hd"><strong>${label}</strong></div><small>還沒有資料</small></div>`;
+ const win=[];
+ for(let h=6;h<=20;h++){
+  if(h==9||h==10)continue; // 避開清場
+  const v=rows.filter(r=>r.m>=h*60&&r.m<h*60+120);
+  // 兩個小時都要有紀錄才算
+  if(!v.some(r=>r.m<h*60+60)||!v.some(r=>r.m>=h*60+60))continue;
+  win.push({h,a:mean(v.map(r=>r.n)),pb:!we&&((h>=7&&h<=9)||(h>=13&&h<=15))&&v.some(r=>!noWelfare(r.d))});
+ }
+ win.sort((a,b)=>a.a-b.a);
+ let busy=null;
+ H.forEach(h=>{const a=mean(rows.filter(r=>Math.floor(r.m/60)==h).map(r=>r.n));if(a!=null&&(!busy||a>busy[1]))busy=[h,a]});
+ return `<div class="card"><div class="hd"><strong>${label}</strong><span>${daysOf(rows).length} 天</span></div><ol class="rk">${win.slice(0,3).map((w,i)=>`<li><span class="no">${i+1}</span><span class="w">${p2(w.h)}–${p2(w.h+2)}${w.pb?'<span class="tag">公</span>':''}</span><span class="p">${w.a} 人</span></li>`).join('')}</ol><div class="busy">最擠 ${busy[0]} 點多 · ${busy[1]} 人</div></div>`;
 }
 
-$("tabDay").onclick = () => { view = "day"; render(); };
-$("tabCompare").onclick = () => { view = "compare"; render(); };
-$("prev").onclick = () => { if (dayIdx < days.length - 1) { dayIdx++; render(); } };
-$("next").onclick = () => { if (dayIdx > 0) { dayIdx--; render(); } };
-$("daySel").onchange = (e) => { dayIdx = days.indexOf(e.target.value); render(); };
-let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 150); });
+function render(){
+ cur=DATA.filter(r=>mode=='all'||(mode=='we')==isWE(r.d));
+ $('best').innerHTML=bestCard(DATA.filter(r=>!isWE(r.d)),'平日',false)+bestCard(DATA.filter(r=>isWE(r.d)),'假日',true);
+ const all=daysOf(cur),days=all.slice(-7);
+ $('hm').style.gridTemplateColumns=days.length?`2.6em repeat(${days.length+1},minmax(2.2em,1fr))`:'1fr';
+ let g='<div></div>'+days.map(d=>`<div class="d${isWE(d)?' we':''}"><span>${md(d)}</span><span>${W[wd(d)]}</span></div>`).join('')+'<div class="d"><span>平均</span><span>&nbsp;</span></div>';
+ H.forEach(h=>{
+  const rows=cur.filter(r=>Math.floor(r.m/60)==h),a=mean(rows.map(r=>r.n));
+  g+=`<div class="h">${h} 點</div>`+days.map(d=>{const v=mean(rows.filter(r=>r.d==d).map(r=>r.n));return v==null?'<div class="e"></div>':`<div class="c" style="${heat(v)}">${v}</div>`}).join('');
+  g+=a==null?'<div class="e"></div>':`<div class="c a" style="${heat(a)}">${a}</div>`;
+ });
+ $('hm').innerHTML=days.length?g:'<div class="h">還沒有資料。</div>';
+ $('rawsum').textContent=`逐筆原始紀錄（${all.length} 天、${cur.length} 筆）`;
+ $('rows').innerHTML=all.reverse().map(d=>`<tr class="day"><th colspan="2">${md(d)}（${W[wd(d)]}）</th></tr>`+cur.filter(r=>r.d==d).map(r=>`<tr><td>${hm(r.m)}</td><td>${r.n}</td></tr>`).join('')).join('');
+ draw();
+}
+
+function draw(){
+ const svg=$('chart'),Wd=svg.clientWidth||600,Ht=240,L=34,R=14,T=8,B=24;
+ const X=m=>L+(m-360)/960*(Wd-L-R),Y=v=>T+(1-Math.min(v,CAP)/CAP)*(Ht-T-B);
+ let s='';
+ const bands=[[600,630,'--cl']];
+ if(mode!='we')bands.push([480,600,'--pb'],[840,960,'--pb']);
+ bands.forEach(([a,b,c])=>{s+=`<rect x="${X(a)}" y="${T}" width="${X(b)-X(a)}" height="${Ht-T-B}" style="fill:var(${c})"/>`});
+ [0,50,100,150,200].forEach(v=>{s+=`<line x1="${L}" x2="${Wd-R}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--line)"/><text x="${L-5}" y="${Y(v)+4}" text-anchor="end">${v}</text>`});
+ for(let h=6;h<=22;h+=Wd<420?4:2)s+=`<text x="${X(h*60)}" y="${Ht-6}" text-anchor="middle">${h}:00</text>`;
+ // 每 15 分鐘一格，跨清場或漏記時斷開
+ const segs=[];let prev=null;
+ for(let m=360;m<1320;m+=15){
+  const v=cur.filter(r=>r.m>=m&&r.m<m+15).map(r=>r.n);
+  if(!v.length)continue;
+  const q={m,a:mean(v),lo:Math.min(...v),hi:Math.max(...v)};
+  if(!prev||m-prev.m>40)segs.push([]);
+  segs[segs.length-1].push(q);prev=q;
+ }
+ segs.forEach(p=>{
+  const line=k=>p.map(q=>X(q.m)+','+Y(q[k]));
+  s+=`<polygon points="${line('hi').concat(line('lo').reverse()).join(' ')}" fill="#ff7a1a" fill-opacity="0.15"/><polyline fill="none" stroke="#ff7a1a" stroke-width="2.5" stroke-linejoin="round" points="${line('a').join(' ')}"/>`;
+  s+=p.map(q=>`<circle cx="${X(q.m)}" cy="${Y(q.a)}" r="2" fill="#ff7a1a"/>`).join('');
+ });
+ if(!cur.length)s+=`<text x="${Wd/2}" y="${Ht/2}" text-anchor="middle" style="font-size:14px">${DATA.length?'這個篩選還沒有資料':'還沒有資料'}</text>`;
+ svg.setAttribute('viewBox',`0 0 ${Wd} ${Ht}`);
+ svg.innerHTML=s+'<circle id="dot" r="5" fill="#ff7a1a" style="stroke:var(--bg);stroke-width:2" visibility="hidden"/>';
+ $('tip').hidden=true;
+ const pts=segs.flat();
+ svg.onpointermove=svg.onpointerdown=e=>{
+  if(!pts.length)return;
+  const x=e.clientX-svg.getBoundingClientRect().left;
+  const q=pts.reduce((a,b)=>Math.abs(X(b.m)-x)<Math.abs(X(a.m)-x)?b:a),t=$('tip'),dot=$('dot');
+  dot.setAttribute('cx',X(q.m));dot.setAttribute('cy',Y(q.a));dot.setAttribute('visibility','visible');
+  t.textContent=`${hm(q.m)} 平均 ${q.a} 人（${q.lo}–${q.hi}）`;t.hidden=false;
+  t.style.left=Math.max(0,Math.min(X(q.m)-t.offsetWidth/2,Wd-t.offsetWidth))+'px';
+  t.style.top=Math.max(0,Y(q.a)-40)+'px';
+ };
+}
+
+document.querySelectorAll('button[data-m]').forEach(b=>b.addEventListener('click',()=>{
+ mode=b.dataset.m;
+ document.querySelectorAll('button[data-m]').forEach(x=>x.setAttribute('aria-pressed',x==b));
+ render();
+}));
+new ResizeObserver(draw).observe($('chart'));
 load();
+setInterval(load,300000);
 </script>
-</body>
-</html>
+</body></html>
