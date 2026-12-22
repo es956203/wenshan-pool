@@ -18,7 +18,7 @@ from datetime import datetime, timedelta, timezone
 API_URL = "https://wssc.cyc.org.tw/api"
 CSV_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "wenshan.csv")
 TAIPEI = timezone(timedelta(hours=8))
-START_DATE = "2026-12-23"  # 這天（台灣時間）以前只測試讀取，不寫入
+KEEP_FROM = "2026-12-23"  # 從這天（台灣時間）開始，存檔時會刪掉更早的紀錄
 HEADER = ["time", "swim", "swim_capacity"]
 
 
@@ -57,17 +57,18 @@ def main():
         print(f"讀取失敗，這次不記：{last_err}")
         return
 
-    if now.strftime("%Y-%m-%d") < START_DATE:
-        print(f"讀取成功（{count} 人），但 {START_DATE} 才開始記，這次不寫入")
-        return
-
     os.makedirs(os.path.dirname(CSV_PATH), exist_ok=True)
-    new_file = not os.path.exists(CSV_PATH) or os.path.getsize(CSV_PATH) == 0
-    with open(CSV_PATH, "a", newline="", encoding="utf-8") as f:
+    rows = []
+    if os.path.exists(CSV_PATH):
+        with open(CSV_PATH, newline="", encoding="utf-8") as f:
+            rows = [r for r in csv.reader(f) if r and r != HEADER]
+    if now.strftime("%Y-%m-%d") >= KEEP_FROM:
+        rows = [r for r in rows if r[0] >= KEEP_FROM]
+    rows.append([now.strftime("%Y-%m-%d %H:%M"), count, capacity])
+    with open(CSV_PATH, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f, lineterminator="\n")
-        if new_file:
-            w.writerow(HEADER)
-        w.writerow([now.strftime("%Y-%m-%d %H:%M"), count, capacity])
+        w.writerow(HEADER)
+        w.writerows(rows)
     print(f"{now:%Y-%m-%d %H:%M} 文山游泳池 {count} 人（容留 {capacity} 人）")
 
 
