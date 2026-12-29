@@ -29,10 +29,11 @@ h2{font-size:17px;margin:22px 0 8px}
 .rk .p{color:var(--mut);font-size:13px;text-align:end;white-space:nowrap}
 .tag{font-size:10px;color:var(--hot);vertical-align:super;margin-inline-start:1px}
 .scroll{overflow-x:auto}
-.hm{display:grid;gap:2px;font-size:13px;font-variant-numeric:tabular-nums}
-.hm div{display:flex;align-items:center;justify-content:center;min-height:24px;border-radius:3px;text-align:center;line-height:1.15}
-.hm .h{justify-content:flex-start;color:var(--mut);font-size:12px}
+.hm{display:grid;gap:3px;font-size:13px;font-variant-numeric:tabular-nums}
+.hm div{display:flex;align-items:center;justify-content:center;min-height:28px;border-radius:4px;text-align:center;line-height:1.15}
+.hm .h{justify-content:flex-start;color:var(--mut);font-size:11px;white-space:nowrap}
 .hm .d{color:var(--mut);font-size:12px;flex-direction:column;min-height:34px}
+.hm .m{color:var(--mut);font-size:12px;min-height:20px;border-bottom:1px solid var(--line);border-radius:0}
 .hm .c{font-weight:600}
 .hm .e{border:1px dashed var(--line)}
 .hm .a{outline:2px solid var(--ink);outline-offset:-2px}
@@ -150,11 +151,14 @@ function render(){
  cur=OPEN.filter(pick);
  $('best').innerHTML=bestCard(OPEN.filter(r=>!isWE(r.d)),'平日',false)+bestCard(OPEN.filter(r=>isWE(r.d)),'假日',true);
  const all=daysOf(cur),days=all.slice(-7);
- $('hm').style.gridTemplateColumns=days.length?`2.6em repeat(${days.length+1},minmax(2.2em,1fr))`:'1fr';
- let g='<div></div>'+days.map(d=>`<div class="d${isWE(d)?' we':''}"><span>${md(d)}</span><span>${W[wd(d)]}</span></div>`).join('')+'<div class="d"><span>平均</span><span>&nbsp;</span></div>';
+ $('hm').style.gridTemplateColumns=days.length?`26px repeat(${days.length+1},minmax(25px,1fr))`:'1fr';
+ // 月份獨立一排，橫跨那個月的日期；下面一律只寫幾號
+ const mon=[...new Set(days.map(d=>d.slice(0,7)))];
+ let g='<div></div>'+mon.map(m=>`<div class="m" style="grid-column:span ${days.filter(d=>d.startsWith(m)).length}">${+m.slice(5)}月</div>`).join('')+'<div></div>'
+  +'<div></div>'+days.map(d=>`<div class="d${isWE(d)?' we':''}"><span>${W[wd(d)]}</span><span>${+d.slice(8)}</span></div>`).join('')+'<div class="d"><span>平均</span><span>&nbsp;</span></div>';
  H.forEach(h=>{
   const rows=cur.filter(r=>Math.floor(r.m/60)==h),a=mean(rows.map(r=>r.n));
-  g+=`<div class="h">${h} 點</div>`+days.map(d=>{const v=mean(rows.filter(r=>r.d==d).map(r=>r.n));return v==null?'<div class="e"></div>':`<div class="c" style="${heat(v)}">${v}</div>`}).join('');
+  g+=`<div class="h">${h}點</div>`+days.map(d=>{const v=mean(rows.filter(r=>r.d==d).map(r=>r.n));return v==null?'<div class="e"></div>':`<div class="c" style="${heat(v)}">${v}</div>`}).join('');
   g+=a==null?'<div class="e"></div>':`<div class="c a" style="${heat(a)}">${a}</div>`;
  });
  $('hm').innerHTML=days.length?g:`<div class="h" style="white-space:nowrap">${DATA.length?'還沒有資料':hint}</div>`;
